@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibeVoice — ICLR 2026 Oral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root {
+  --bg: #FBFBFD;
+  --bg-dark: #000;
+  --text: #1D1D1F;
+  --text-s: #86868B;
+  --accent: #0071E3;
+  --divider: #D2D2D7;
+  --surface: #F5F5F7;
+  --hl: rgba(0,113,227,0.07);
+  --green: #34C759;
+  --red: #FF3B30;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', monospace;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.deck {
+  width: 1920px; height: 1080px;
+  position: relative; overflow: hidden;
+  transform-origin: top left;
+}
+
+/* ===== SLIDES ===== */
+.slide {
+  position: absolute; top: 0; left: 0;
+  width: 1920px; height: 1080px;
+  padding: 80px 120px 60px;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  transform: scale(0.98);
+}
+.slide.active { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
+
+/* Dark variant */
+.slide--dark {
+  background: var(--bg-dark);
+  color: #F5F5F7;
+}
+.slide--dark .slide-title { color: #F5F5F7; }
+.slide--dark .slide-title::after { background: rgba(255,255,255,0.15); }
+
+/* ===== SLIDE TITLE ===== */
+.slide-title {
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 48px;
+  flex-shrink: 0;
+  position: relative;
+  padding-bottom: 16px;
+}
+.slide-title::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0;
+  width: 48px; height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.slide-body { flex: 1; display: flex; flex-direction: column; }
+
+/* ===== TITLE SLIDE ===== */
+.slide--title {
+  background: var(--bg);
+  color: var(--text);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 160px;
+}
+.title-top {
+  position: absolute; top: 40px; left: 60px; right: 60px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.title-top img { height: 36px; opacity: 0.5; }
+.title-name {
+  font-size: 80px; font-weight: 800;
+  letter-spacing: -2px; line-height: 1.1;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+.title-name .hl {
+  background: linear-gradient(135deg, #0071E3, #5AC8FA);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.title-sub {
+  font-size: 34px; font-weight: 300;
+  color: var(--text-s);
+  letter-spacing: -0.3px;
+  margin-bottom: 40px;
+}
+.title-authors {
+  font-size: 18px; font-weight: 400;
+  color: var(--text-s);
+  line-height: 1.7;
+  margin-bottom: 12px;
+  max-width: 900px;
+}
+.title-authors b { color: var(--text); font-weight: 500; }
+.title-aff {
+  font-size: 16px; font-weight: 300;
+  color: var(--divider);
+  margin-bottom: 36px;
+}
+.title-aff a { color: var(--accent); text-decoration: none; }
+.oral-pill {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px; font-weight: 700;
+  letter-spacing: 4px;
+  padding: 10px 32px;
+  border-radius: 100px;
+}
+.title-venue {
+  font-size: 15px; font-weight: 400;
+  color: var(--divider);
+  margin-top: 20px;
+}
+
+/* ===== FRAGMENTS ===== */
+.fragment {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+.fragment.visible {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ===== LAYOUT ===== */
+.split { display: grid; gap: 64px; flex: 1; align-items: center; }
+.split-50 { grid-template-columns: 1fr 1fr; }
+.split-55 { grid-template-columns: 55fr 45fr; }
+.split-60 { grid-template-columns: 60fr 40fr; }
+.full { grid-column: 1 / -1; }
+.v-center { display: flex; flex-direction: column; justify-content: center; }
+.h-center { display: flex; justify-content: center; align-items: center; }
+.gap-32 { gap: 32px; }
+.gap-24 { gap: 24px; }
+.gap-16 { gap: 16px; }
+.mt-auto { margin-top: auto; }
+
+/* ===== TEXT ===== */
+.text-body { font-size: 24px; line-height: 1.65; font-weight: 400; color: var(--text); }
+.text-secondary { font-size: 20px; line-height: 1.6; color: var(--text-s); }
+.text-large { font-size: 28px; line-height: 1.55; font-weight: 400; }
+.text-small { font-size: 18px; color: var(--text-s); }
+.text-accent { color: var(--accent); }
+.text-bold { font-weight: 600; }
+.text-center { text-align: center; }
+
+/* ===== BULLET LIST ===== */
+.clean-list {
+  list-style: none;
+  display: flex; flex-direction: column;
+  gap: 24px;
+}
+.clean-list li {
+  font-size: 26px; line-height: 1.55;
+  padding-left: 28px;
+  position: relative;
+  color: var(--text);
+}
+.clean-list li::before {
+  content: '';
+  position: absolute; left: 0; top: 13px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.clean-list li b { font-weight: 600; }
+.clean-list.light li { color: rgba(255,255,255,0.8); }
+.clean-list.light li::before { background: rgba(255,255,255,0.4); }
+.clean-list.light li b { color: #fff; }
+
+/* ===== CONTRIBUTION LIST ===== */
+.contrib-list {
+  display: flex; flex-direction: column;
+  gap: 28px;
+}
+.contrib-item {
+  display: flex; align-items: flex-start; gap: 24px;
+}
+.contrib-num {
+  font-size: 48px; font-weight: 800;
+  color: var(--divider);
+  line-height: 1;
+  min-width: 72px;
+  font-variant-numeric: tabular-nums;
+}
+.contrib-content {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.contrib-title {
+  font-size: 24px; font-weight: 600;
+  color: var(--text);
+}
+.contrib-desc {
+  font-size: 19px; color: var(--text-s);
+  line-height: 1.5;
+}
+
+/* ===== STAT ROW ===== */
+.stat-row {
+  display: flex; gap: 48px;
+  justify-content: center;
+  padding: 32px 0;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-size: 56px; font-weight: 700;
+  color: var(--text);
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 14px; font-weight: 500;
+  color: var(--text-s);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 8px;
+}
+
+/* Dark stat */
+.slide--dark .stat-num { color: #F5F5F7; }
+.slide--dark .stat-label { color: rgba(255,255,255,0.4); }
+
+/* ===== COMPARISON (Slide 3) ===== */
+.compare-cols {
+  display: grid; grid-template-columns: 1fr 1px 1fr;
+  gap: 48px; flex: 1; align-items: start;
+}
+.compare-divider { background: var(--divider); align-self: stretch; }
+.compare-heading {
+  font-size: 20px; font-weight: 600;
+  color: var(--text-s);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.compare-callout {
+  font-size: 24px; font-weight: 500;
+  color: var(--accent);
+  text-align: center;
+  padding-top: 24px;
+}
+
+/* ===== EQUATION ===== */
+.eq { text-align: center; padding: 16px 0; font-size: 22px; }
+.eq-note { font-size: 17px; color: var(--text-s); margin-top: 4px; }
+
+/* ===== FIGURES ===== */
+.fig { text-align: center; }
+.fig img { max-width: 100%; height: auto; }
+.fig.hero img { max-height: 560px; width: auto; max-width: 100%; }
+.fig-cap { font-size: 16px; color: var(--text-s); margin-top: 12px; }
+
+/* ===== NTD FLOW ===== */
+.ntd-flow {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin: 24px 0;
+}
+.ntd-node {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; gap: 6px;
+}
+.ntd-node-primary {
+  background: var(--surface);
+  border: 2px solid var(--divider);
+}
+.ntd-node-accent {
+  background: var(--accent);
+  color: #fff;
+}
+.ntd-node-title {
+  font-size: 18px; font-weight: 600;
+}
+.ntd-node-detail {
+  font-size: 13px;
+  font-family: var(--mono);
+  opacity: 0.7;
+}
+.ntd-node-accent .ntd-node-detail { opacity: 0.85; }
+.ntd-line {
+  width: 64px; height: 2px;
+  background: var(--divider);
+  position: relative;
+}
+.ntd-line::after {
+  content: '';
+  position: absolute; right: -6px; top: -4px;
+  border-left: 8px solid var(--divider);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+.ntd-vs {
+  display: flex; gap: 32px; justify-content: center;
+  font-size: 19px; color: var(--text-s);
+  padding: 16px 0;
+}
+.ntd-vs b { color: var(--text); font-weight: 600; }
+
+/* ===== PIPELINE ===== */
+.timeline {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin: 16px 0;
+}
+.timeline-step { text-align: center; }
+.timeline-dot {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 20px;
+  margin: 0 auto 12px;
+}
+.timeline-title { font-size: 18px; font-weight: 600; color: var(--text); }
+.timeline-desc { font-size: 15px; color: var(--text-s); margin-top: 4px; }
+.timeline-line { width: 80px; height: 2px; background: var(--divider); margin-bottom: 36px; }
+
+/* ===== TABLES ===== */
+.table-minimal {
+  width: 100%; border-collapse: collapse; font-size: 19px;
+}
+.table-minimal th {
+  text-align: center; font-weight: 600;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--text);
+  color: var(--text);
+  font-size: 17px;
+}
+.table-minimal th:first-child { text-align: left; }
+.table-minimal td {
+  padding: 10px 14px;
+  text-align: center;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text);
+}
+.table-minimal td:first-child { text-align: left; font-weight: 500; }
+.table-minimal .hl-row { background: var(--hl); }
+.table-minimal .best { color: var(--accent); font-weight: 700; }
+.table-minimal .crash { color: var(--red); }
+
+/* ===== BAR CHART ===== */
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar-group-title {
+  font-size: 15px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px;
+  color: var(--text-s);
+  margin-bottom: 4px; margin-top: 20px;
+}
+.bar-group-title:first-child { margin-top: 0; }
+.bar-row { display: flex; align-items: center; gap: 14px; }
+.bar-label {
+  min-width: 160px; text-align: right;
+  font-size: 18px; color: var(--text-s);
+  flex-shrink: 0;
+}
+.bar-label.hl { color: var(--text); font-weight: 600; }
+.bar-wrap {
+  flex: 1; height: 28px;
+  background: var(--surface);
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%; border-radius: 5px;
+  background: var(--divider);
+  width: 0%;
+  transition: width 0.8s ease-out;
+}
+.bar-fill.accent { background: var(--accent); }
+.bar-val {
+  min-width: 48px;
+  font-size: 17px; font-weight: 600;
+  color: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+.bar-val.hl { color: var(--text); }
+
+/* ===== CALLOUT ===== */
+.callout {
+  font-size: 22px; color: var(--text-s);
+  line-height: 1.6;
+  padding: 20px 0;
+}
+.callout b { color: var(--text); }
+.callout .accent { color: var(--accent); font-weight: 600; }
+
+/* ===== HERO NUMBERS ===== */
+.hero-nums {
+  display: flex; gap: 80px; justify-content: center;
+}
+.hero-num-item { text-align: center; }
+.hero-num-val {
+  font-size: 72px; font-weight: 700;
+  color: var(--text); letter-spacing: -2px;
+}
+.hero-num-label {
+  font-size: 16px; font-weight: 500;
+  color: var(--text-s);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-top: 8px;
+}
+
+/* ===== CONCLUSION ===== */
+.thank-you {
+  font-size: 64px; font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  text-align: center;
+  letter-spacing: -1px;
+}
+.qr-area { text-align: center; }
+.qr-area img { width: 160px; height: 160px; border-radius: 12px; }
+.qr-label {
+  font-size: 15px; margin-top: 10px;
+  color: rgba(255,255,255,0.4);
+}
+.qr-label a { color: var(--accent); text-decoration: none; }
+.footer-logos {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 16px; margin-top: auto;
+}
+.footer-logos img { height: 28px; opacity: 0.25; filter: brightness(0) invert(1); }
+
+/* ===== PROGRESS ===== */
+.progress-bar {
+  position: fixed; bottom: 0; left: 0;
+  width: 100%; height: 2px;
+  background: var(--divider);
+  z-index: 200;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.35s ease;
+  width: 0%;
+}
+.slide-counter {
+  position: fixed; bottom: 14px; right: 28px;
+  font-family: var(--mono); font-size: 13px;
+  color: var(--text-s);
+  z-index: 200;
+}
+
+/* ===== THREE COLUMN BARS ===== */
+.bar-trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.bar-col { display: flex; flex-direction: column; gap: 16px; }
+.bar-col-title {
+  font-size: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px;
+  color: var(--text-s); padding-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 4px;
+}
+
+/* ===== σ-VAE ANIMATION ===== */
+.vae-viz { width: 100%; }
+.vae-row { margin-bottom: 20px; }
+.vae-row-label {
+  font-size: 17px; font-weight: 600;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+.vae-row-label.bad { color: var(--red); }
+.vae-row-label.good { color: var(--accent); }
+/* Path drawing animation */
+@keyframes draw-path {
+  from { stroke-dashoffset: 2000; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fade-in-anim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse-zone {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.22; }
+}
+@keyframes drift-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(2px, -1px); }
+  75% { transform: translate(-2px, 1px); }
+}
+.vae-svg .draw { stroke-dasharray: 2000; stroke-dashoffset: 2000; }
+.fragment.visible .vae-svg .draw { animation: draw-path 1.5s ease-out forwards; }
+.fragment.visible .vae-svg .fade-anim { animation: fade-in-anim 0.8s ease-out forwards; }
+.fragment.visible .vae-svg .pulse { animation: pulse-zone 2s ease-in-out infinite; }
+.fragment.visible .vae-svg .drift { animation: drift-shake 0.5s ease-in-out infinite; }
+/* waveform result icons */
+.vae-result {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 500;
+}
+.vae-result.bad { color: var(--red); }
+.vae-result.good { color: var(--green); }
+
+@media print {
+  body { background: #fff; }
+  .slide { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; }
+  .fragment { opacity: 1; transform: none; }
+  .progress-bar, .slide-counter { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ===== SLIDE 1: TITLE ===== -->
+<div class="slide slide--title active" id="s1">
+  <div class="title-top">
+    <img src="figures/iclr_logo.png" alt="ICLR">
+    <img src="figures/microsoft_logo.png" alt="Microsoft">
+  </div>
+  <div style="margin-bottom:20px;"><img src="figures/vibevoice_logo.png" alt="VibeVoice" style="height:160px;"></div>
+  <div class="title-sub">Expressive Podcast Generation with Next-Token Diffusion</div>
+  <div class="title-authors">
+    <b>Zhiliang Peng</b>, <b>Jianwei Yu</b>, <b>Wenhui Wang</b>, <b>Yaoyao Chang</b>, <b>Yutao Sun</b>, <b>Li Dong</b>,<br>
+    Yi Zhu, Weijiang Xu, Hangbo Bao, Zehua Wang, Shaohan Huang, Yan Xia, Furu Wei
+  </div>
+  <div class="title-aff">Microsoft Research &ensp;|&ensp; <a href="https://aka.ms/GeneralAI">https://aka.ms/GeneralAI</a></div>
+  <div class="oral-pill">ORAL</div>
+  <div class="title-venue">ICLR 2026 &mdash; Rio de Janeiro, Brazil</div>
+</div>
+
+<!-- ===== SLIDE 2: MOTIVATION ===== -->
+<div class="slide" id="s2">
+  <div class="slide-title">Why is long-form podcast generation hard?</div>
+  <div class="slide-body" style="justify-content:center;">
+    <ul class="clean-list" style="max-width:1300px;">
+      <li>Multi-speaker conversation demands <b>speaker consistency</b>, natural turn-taking, and expressive cues &mdash; breaths, pacing, lip smacks</li>
+      <li>Prior systems limited to <b>2 speakers, &lt;10 minutes</b>. MoonCast crashes beyond 12 min. Concatenating utterances loses naturalness.</li>
+      <li>Growing demand (NotebookLM, podcast apps) but open techniques remain far behind &mdash; need end-to-end generation scaling to <b>90 min, 4+ speakers</b></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== SLIDE 3: CONTRIBUTIONS (was slide 4) ===== -->
+<div class="slide" id="s4">
+  <div class="slide-title">Key Contributions</div>
+  <div class="slide-body" style="justify-content:center;gap:0;">
+    <div class="contrib-list">
+      <div class="contrib-item">
+        <span class="contrib-num">01</span>
+        <div class="contrib-content">
+          <span class="contrib-title">7.5 Hz Decoupled Hybrid Tokenizers</span>
+          <span class="contrib-desc">Acoustic (&sigma;-VAE) + Semantic (ASR proxy), 3200&times; compression. 6&ndash;80&times; more compact than prior codecs.</span>
+        </div>
+      </div>
+      <div class="contrib-item">
+        <span class="contrib-num">02</span>
+        <div class="contrib-content">
+          <span class="contrib-title">LLM + Next-Token Diffusion Head</span>
+          <span class="contrib-desc">Qwen2.5 backbone (1.5B / 7B) with lightweight diffusion head (~123M params) replacing softmax.</span>
+        </div>
+      </div>
+      <div class="contrib-item">
+        <span class="contrib-num">03</span>
+        <div class="contrib-content">
+          <span class="contrib-title">Podcast Data Pipeline</span>
+          <span class="contrib-desc">Segmentation + diarization + quality filtering. No speech enhancement &mdash; preserves expressive cues.</span>
+        </div>
+      </div>
+      <div class="contrib-item">
+        <span class="contrib-num">04</span>
+        <div class="contrib-content">
+          <span class="contrib-title">90 Minutes, 4 Speakers</span>
+          <span class="contrib-desc">Zero-shot long-form, multi-speaker podcast generation &mdash; far beyond prior work.</span>
+        </div>
+      </div>
+    </div>
+    <div class="stat-row" style="margin-top:40px;">
+      <div class="stat-item"><div class="stat-num">7.5 Hz</div><div class="stat-label">Frame Rate</div></div>
+      <div class="stat-item"><div class="stat-num">3.76</div><div class="stat-label">Best MOS</div></div>
+      <div class="stat-item"><div class="stat-num">90 min</div><div class="stat-label">Duration</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Speakers</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 5: DECOUPLED TOKENIZERS ===== -->
+<div class="slide" id="s5">
+  <div class="slide-title">Decoupled Speech Tokenizers</div>
+  <div class="slide-body" style="gap:36px;">
+    <div style="display:flex;gap:24px;flex:0;">
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">How</div>
+        <p style="font-size:21px;line-height:1.55;color:var(--text);">Two separate encoders at <b>7.5 Hz</b> (3200&times; compression from 24 kHz):</p>
+        <ul class="clean-list" style="gap:10px;margin-top:10px;">
+          <li style="font-size:19px;"><b>Acoustic</b> (&sigma;-VAE): continuous latent for waveform reconstruction</li>
+          <li style="font-size:19px;"><b>Semantic</b> (ASR proxy): content-centric features, decoder discarded after training</li>
+        </ul>
+        <div class="eq" style="font-size:19px;margin-top:14px;padding:10px 0;">
+          $\mu = \mathrm{Enc}_\phi(\mathbf{x}),\quad z = \mu + \sigma \odot \epsilon,\quad \color{#0071E3}{\sigma \sim \mathcal{N}(0,\, C_\sigma)}$
+        </div>
+      </div>
+      <div style="flex:0 0 460px;">
+        <img src="figures/fig2_tokenizer.png" alt="Tokenizer" style="width:100%;">
+      </div>
+    </div>
+
+    <!-- ② Why: Benefit -->
+    <div style="flex:0;">
+      <div style="font-size:14px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Why</div>
+      <div style="background:var(--hl);border-radius:10px;padding:16px 20px;">
+        <p style="font-size:20px;color:var(--text);line-height:1.5;"><b>3200&times; compression</b> &#8594; 90 min audio fits within a <b>64K context window</b> for single-pass LLM generation</p>
+      </div>
+    </div>
+
+    <!-- ③ Results -->
+    <div style="flex:0;">
+      <div style="font-size:14px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Results <span style="font-weight:400;color:var(--text-s);text-transform:none;letter-spacing:0;">(LibriTTS test-clean)</span></div>
+      <table class="table-minimal" style="font-size:17px;max-width:800px;">
+        <thead><tr><th>Model</th><th>N<sub>q</sub></th><th>Rate</th><th>PESQ &uarr;</th><th>UTMOS &uarr;</th></tr></thead>
+        <tbody>
+          <tr><td>Encodec</td><td>8</td><td>600</td><td>2.72</td><td>3.04</td></tr>
+          <tr><td>DAC</td><td>4</td><td>400</td><td>2.738</td><td>3.433</td></tr>
+          <tr><td>WavTokenizer</td><td>1</td><td>75</td><td>2.373</td><td>4.049</td></tr>
+          <tr class="hl-row"><td><b>Ours (&sigma;-VAE)</b></td><td>N/A</td><td><b>7.5</b></td><td class="best"><b>3.068</b></td><td class="best"><b>4.181</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 6: ARCHITECTURE ===== -->
+<div class="slide" id="s6">
+  <div class="slide-title">Architecture</div>
+  <div class="slide-body" style="align-items:center;justify-content:center;">
+    <div class="fragment fig hero">
+      <img src="figures/fig1_architecture.png" alt="VibeVoice Architecture">
+    </div>
+    <div class="fragment text-secondary text-center" style="margin-top:20px;max-width:1200px;">
+      End-to-end LLM-based architecture with <b style="color:var(--text);">Next-Token Diffusion</b>: at each autoregressive step, a lightweight diffusion head generates the next continuous acoustic token conditioned on the LLM hidden state.
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 7: NTD ===== -->
+<div class="slide" id="s7">
+  <div class="slide-title">Next-Token Diffusion</div>
+  <div class="slide-body" style="justify-content:center;gap:28px;">
+    <div class="fragment ntd-vs">
+      <span><b>Standard LLM</b> &ensp; h<sub>i</sub> &rarr; softmax &rarr; discrete word</span>
+      <span style="color:var(--divider);">|</span>
+      <span><b>VibeVoice</b> &ensp; h<sub>i</sub> &rarr; diffusion &rarr; continuous audio</span>
+    </div>
+    <div class="fragment ntd-flow">
+      <div class="ntd-node ntd-node-primary">
+        <span class="ntd-node-title">LLM Context</span>
+        <span class="ntd-node-detail">h<sub>i</sub> = Trans(text, z<sub>&lt;i</sub>)</span>
+      </div>
+      <div class="ntd-line"></div>
+      <div class="ntd-node ntd-node-accent">
+        <span class="ntd-node-title">Diffusion Head</span>
+        <span class="ntd-node-detail">4 layers &middot; 123M</span>
+      </div>
+      <div class="ntd-line"></div>
+      <div class="ntd-node ntd-node-primary">
+        <span class="ntd-node-title">Audio Token</span>
+        <span class="ntd-node-detail">z<sub>a,i</sub> &rarr; Decoder</span>
+      </div>
+    </div>
+    <div class="fragment text-secondary text-center" style="max-width:1000px;margin:0 auto;">
+      Audio is continuous &mdash; no vocabulary to softmax over. The diffusion head operates at the <b>token level</b>: for each autoregressive step, it denoises random noise into a single audio token, conditioned on the LLM hidden state.
+    </div>
+    <div class="fragment" style="display:flex;gap:48px;justify-content:center;margin-top:8px;">
+      <div class="eq" style="flex:1;max-width:560px;">
+        <b>Train</b>&ensp; $\mathcal{L}_{\text{Diff}} = \mathbb{E}\left\|\epsilon - \epsilon_\theta\!(z_a^{(t)},\, t,\, h_i)\right\|^2$
+      </div>
+      <div class="eq" style="flex:1;max-width:560px;">
+        <b>Infer</b>&ensp; $\hat{\epsilon} = \epsilon_{\text{uncond}} + 1.3 \cdot (\epsilon_{\text{cond}} - \epsilon_{\text{uncond}})$
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 8: SIGMA-VAE (Animated) ===== -->
+<div class="slide" id="s8">
+  <div class="slide-title">Why &sigma;-VAE Enables Stable AR Generation</div>
+  <div class="slide-body" style="gap:16px;">
+
+    <!-- Top: Concept text -->
+    <div class="fragment text-body text-center" style="max-width:1200px;margin:0 auto;">
+      In autoregressive generation, each step predicts the next continuous token. Small prediction errors are inevitable &mdash; the question is whether they <b>accumulate</b> or get <b>absorbed</b>.
+    </div>
+
+    <!-- Row 1: Standard VAE -->
+    <div class="fragment vae-viz">
+      <div class="vae-row-label bad" style="text-transform:none;">Standard VAE &#8212; learned &#963; &#8594; 0</div>
+      <svg class="vae-svg" viewBox="0 0 1680 200" style="width:100%;height:auto;">
+        <!-- Ground truth path (green dashed) -->
+        <line x1="80" y1="100" x2="1600" y2="100" stroke="#D2D2D7" stroke-width="1" stroke-dasharray="6 4"/>
+        <!-- Tiny variance circles (collapsed) -->
+        <g opacity="0.5">
+          <circle cx="120" cy="100" r="8" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="310" cy="100" r="7" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="500" cy="100" r="6" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="690" cy="100" r="5" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="880" cy="100" r="4" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="1070" cy="100" r="3" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="1260" cy="100" r="3" fill="none" stroke="#86868B" stroke-width="1.5"/>
+          <circle cx="1450" cy="100" r="3" fill="none" stroke="#86868B" stroke-width="1.5"/>
+        </g>
+        <!-- True tokens (gray dots) -->
+        <g>
+          <circle cx="120" cy="100" r="5" fill="#86868B"/>
+          <circle cx="310" cy="100" r="5" fill="#86868B"/>
+          <circle cx="500" cy="100" r="5" fill="#86868B"/>
+          <circle cx="690" cy="100" r="5" fill="#86868B"/>
+          <circle cx="880" cy="100" r="5" fill="#86868B"/>
+          <circle cx="1070" cy="100" r="5" fill="#86868B"/>
+          <circle cx="1260" cy="100" r="5" fill="#86868B"/>
+          <circle cx="1450" cy="100" r="5" fill="#86868B"/>
+        </g>
+        <!-- Step labels -->
+        <text x="120" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₁</text>
+        <text x="310" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₂</text>
+        <text x="500" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₃</text>
+        <text x="690" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₄</text>
+        <text x="880" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₅</text>
+        <text x="1070" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">...</text>
+        <text x="1260" y="155" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t<tspan font-size="10" baseline-shift="-3">N-1</tspan></text>
+        <text x="1450" y="155" text-anchor="middle" font-size="13" fill="#FF3B30" font-family="Inter" font-weight="600">t<tspan font-size="10" baseline-shift="-3">N</tspan></text>
+        <text x="1450" y="172" text-anchor="middle" font-size="10" fill="#86868B" font-family="Inter">(N = total AR steps)</text>
+        <polyline class="draw" points="120,100 310,95 500,87 690,74 880,56 1070,32 1260,16 1450,8" fill="none" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Predicted dots (red, drifting) -->
+        <g class="fade-anim" opacity="0">
+          <circle cx="120" cy="100" r="5" fill="#FF3B30"/>
+          <circle cx="310" cy="95" r="5" fill="#FF3B30"/>
+          <circle cx="500" cy="87" r="5" fill="#FF3B30"/>
+          <circle cx="690" cy="74" r="5" fill="#FF3B30"/>
+          <circle cx="880" cy="56" r="5" fill="#FF3B30"/>
+          <circle cx="1070" cy="32" r="5" fill="#FF3B30"/>
+          <circle cx="1260" cy="16" r="5" fill="#FF3B30"/>
+          <circle cx="1450" cy="8" r="6" fill="#FF3B30" class="drift"/>
+        </g>
+        <!-- Error arrows -->
+        <g class="fade-anim" opacity="0">
+          <line x1="310" y1="100" x2="310" y2="95" stroke="#FF3B30" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="500" y1="100" x2="500" y2="87" stroke="#FF3B30" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="690" y1="100" x2="690" y2="74" stroke="#FF3B30" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <line x1="880" y1="100" x2="880" y2="56" stroke="#FF3B30" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <line x1="1070" y1="100" x2="1070" y2="32" stroke="#FF3B30" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="1260" y1="100" x2="1260" y2="16" stroke="#FF3B30" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="1450" y1="100" x2="1450" y2="8" stroke="#FF3B30" stroke-width="2.5" stroke-dasharray="3 2"/>
+        </g>
+        <!-- "σ → 0" label -->
+        <text x="40" y="104" text-anchor="middle" font-size="14" fill="#86868B" font-family="Inter" font-weight="500">&#963;&#8594;0</text>
+        <!-- Error label -->
+        <text x="1560" y="55" font-size="14" fill="#FF3B30" font-family="Inter" font-weight="600" class="fade-anim" opacity="0">error<tspan font-size="11" dy="2"> ↑↑↑</tspan></text>
+        <!-- Result: broken waveform -->
+        <g transform="translate(1560, 85)" class="fade-anim" opacity="0">
+          <text font-size="13" fill="#FF3B30" font-family="Inter" font-weight="600">degraded</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Row 2: σ-VAE -->
+    <div class="fragment vae-viz">
+      <div class="vae-row-label good" style="text-transform:none;">&#963;-VAE &#8212; fixed &#963; ~ N(0, C<sub>&#963;</sub>), where C<sub>&#963;</sub> is a constant &#8594; guaranteed tolerance margin</div>
+      <svg class="vae-svg" viewBox="0 0 1680 200" style="width:100%;height:auto;">
+        <!-- Ground truth line -->
+        <line x1="80" y1="100" x2="1600" y2="100" stroke="#D2D2D7" stroke-width="1" stroke-dasharray="6 4"/>
+        <!-- Tolerance zones (large circles) -->
+        <g>
+          <circle cx="120" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="310" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="500" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="690" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="880" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="1070" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="1260" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+          <circle cx="1450" cy="100" r="40" fill="#0071E3" opacity="0.08" class="pulse"/>
+        </g>
+        <!-- Tolerance zone borders -->
+        <g opacity="0.3">
+          <circle cx="120" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="310" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="500" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="690" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="880" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="1070" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="1260" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="1450" cy="100" r="40" fill="none" stroke="#0071E3" stroke-width="1.5" stroke-dasharray="4 3"/>
+        </g>
+        <!-- True tokens -->
+        <g>
+          <circle cx="120" cy="100" r="5" fill="#86868B"/>
+          <circle cx="310" cy="100" r="5" fill="#86868B"/>
+          <circle cx="500" cy="100" r="5" fill="#86868B"/>
+          <circle cx="690" cy="100" r="5" fill="#86868B"/>
+          <circle cx="880" cy="100" r="5" fill="#86868B"/>
+          <circle cx="1070" cy="100" r="5" fill="#86868B"/>
+          <circle cx="1260" cy="100" r="5" fill="#86868B"/>
+          <circle cx="1450" cy="100" r="5" fill="#86868B"/>
+        </g>
+        <!-- Step labels -->
+        <text x="120" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₁</text>
+        <text x="310" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₂</text>
+        <text x="500" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₃</text>
+        <text x="690" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₄</text>
+        <text x="880" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t₅</text>
+        <text x="1070" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">...</text>
+        <text x="1260" y="160" text-anchor="middle" font-size="13" fill="#86868B" font-family="Inter">t<tspan font-size="10" baseline-shift="-3">N-1</tspan></text>
+        <text x="1450" y="160" text-anchor="middle" font-size="13" fill="#0071E3" font-family="Inter" font-weight="600">t<tspan font-size="10" baseline-shift="-3">N</tspan></text>
+        <!-- Predicted path (blue, bounded) -->
+        <polyline class="draw" points="120,100 310,106 500,93 690,108 880,95 1070,104 1260,97 1450,102" fill="none" stroke="#0071E3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Predicted dots (blue, bounded) -->
+        <g class="fade-anim" opacity="0">
+          <circle cx="120" cy="100" r="5" fill="#0071E3"/>
+          <circle cx="310" cy="106" r="5" fill="#0071E3"/>
+          <circle cx="500" cy="93" r="5" fill="#0071E3"/>
+          <circle cx="690" cy="108" r="5" fill="#0071E3"/>
+          <circle cx="880" cy="95" r="5" fill="#0071E3"/>
+          <circle cx="1070" cy="104" r="5" fill="#0071E3"/>
+          <circle cx="1260" cy="97" r="5" fill="#0071E3"/>
+          <circle cx="1450" cy="102" r="5" fill="#0071E3"/>
+        </g>
+        <!-- "fixed σ" label -->
+        <text x="40" y="104" text-anchor="middle" font-size="14" fill="#0071E3" font-family="Inter" font-weight="500">fixed &#963;</text>
+        <!-- Tolerance zone label (next to last token) -->
+        <text x="1450" y="48" text-anchor="middle" font-size="12" fill="#0071E3" font-family="Inter" font-weight="500" class="fade-anim" opacity="0">tolerance zone</text>
+        <!-- Result: stable (below last token) -->
+        <text x="1450" y="178" text-anchor="middle" font-size="14" fill="#34C759" font-family="Inter" font-weight="600" class="fade-anim" opacity="0">stable &#10003;</text>
+      </svg>
+    </div>
+
+    <!-- Key insight -->
+    <div class="fragment" style="display:flex;gap:48px;justify-content:center;margin-top:8px;">
+      <div style="text-align:center;">
+        <p class="text-body" style="max-width:1100px;margin:0 auto;">
+          <b>Standard VAE</b>: decoder only sees $z \approx \mu$ during training. At inference, prediction errors push $z$ outside learned manifold &mdash; <span style="color:var(--red);">catastrophic drift over long sequences</span>.
+        </p>
+        <p class="text-body" style="max-width:1100px;margin:8px auto 0;">
+          <b>&sigma;-VAE</b>: decoder trained on $z = \mu + \sigma\epsilon$ with guaranteed variance. Small AR errors stay within the tolerance zone &mdash; <span style="color:var(--accent);">stable generation for 90 minutes</span>.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 9: PIPELINE ===== -->
+<div class="slide" id="s9">
+  <div class="slide-title">Podcast Data Pipeline</div>
+  <div class="slide-body" style="gap:0;">
+    <div style="flex:1;display:flex;align-items:center;">
+      <svg viewBox="0 0 1680 680" style="width:100%;height:auto;" font-family="Inter, sans-serif">
+        <defs>
+          <marker id="pa-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#D2D2D7"/>
+          </marker>
+        </defs>
+
+        <!-- ===== ROW 1: INPUT → Step 1 → Step 2 ===== -->
+
+        <!-- INPUT -->
+        <g>
+          <text x="110" y="28" text-anchor="middle" font-size="13" fill="#86868B" font-weight="600" letter-spacing="1.5">INPUT</text>
+          <rect x="20" y="40" width="180" height="90" rx="10" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1.5"/>
+          <polyline points="40,85 55,65 70,95 85,70 100,90 115,62 130,98 145,68 160,88 175,75 185,82" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+          <text x="110" y="150" text-anchor="middle" font-size="12" fill="#86868B">Raw podcast (hours)</text>
+          <line x1="200" y1="85" x2="270" y2="85" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+        </g>
+
+        <!-- STEP 1: Segmentation & Transcription -->
+        <g>
+          <rect x="280" y="20" width="560" height="155" rx="12" fill="white" stroke="#0071E3" stroke-width="2"/>
+          <circle cx="308" cy="48" r="14" fill="#0071E3"/>
+          <text x="308" y="53" text-anchor="middle" font-size="13" fill="white" font-weight="700">1</text>
+          <text x="332" y="52" font-size="17" fill="#1D1D1F" font-weight="600">Segmentation &amp; Transcription</text>
+          <g transform="translate(300, 68)">
+            <rect x="0" y="0" width="110" height="24" rx="4" fill="#0071E3" opacity="0.1"/>
+            <rect x="120" y="0" width="80" height="24" rx="4" fill="#0071E3" opacity="0.1"/>
+            <rect x="210" y="0" width="100" height="24" rx="4" fill="#0071E3" opacity="0.1"/>
+            <rect x="320" y="0" width="70" height="24" rx="4" fill="#0071E3" opacity="0.1"/>
+            <rect x="400" y="0" width="110" height="24" rx="4" fill="#0071E3" opacity="0.1"/>
+            <polyline points="8,12 22,4 36,18 50,6 64,16 78,8 92,14 104,10" fill="none" stroke="#0071E3" stroke-width="1.2" stroke-linecap="round"/>
+            <polyline points="128,12 142,6 156,16 168,8 180,14" fill="none" stroke="#0071E3" stroke-width="1.2" stroke-linecap="round"/>
+            <polyline points="218,12 232,4 246,18 260,6 274,16 288,8 300,14" fill="none" stroke="#0071E3" stroke-width="1.2" stroke-linecap="round"/>
+            <polyline points="328,12 342,6 356,16 368,8 380,14" fill="none" stroke="#0071E3" stroke-width="1.2" stroke-linecap="round"/>
+            <polyline points="408,12 422,4 436,18 450,6 464,16 478,8 492,14 504,10" fill="none" stroke="#0071E3" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="114" y1="-4" x2="114" y2="28" stroke="#FF3B30" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <line x1="204" y1="-4" x2="204" y2="28" stroke="#FF3B30" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <line x1="314" y1="-4" x2="314" y2="28" stroke="#FF3B30" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <line x1="394" y1="-4" x2="394" y2="28" stroke="#FF3B30" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <text x="0" y="48" font-size="11" fill="#86868B" font-family="JetBrains Mono">"Welcome to..."</text>
+            <text x="120" y="48" font-size="11" fill="#86868B" font-family="JetBrains Mono">"Thanks..."</text>
+            <text x="210" y="48" font-size="11" fill="#86868B" font-family="JetBrains Mono">"Today we..."</text>
+            <text x="320" y="48" font-size="11" fill="#86868B" font-family="JetBrains Mono">"So..."</text>
+            <text x="400" y="48" font-size="11" fill="#86868B" font-family="JetBrains Mono">"Exactly, I..."</text>
+          </g>
+          <text x="300" y="148" font-size="12" fill="#86868B"><tspan font-weight="500">Silero VAD</tspan> segments at punctuation  &#8594;  <tspan font-weight="500">Whisper-large-v3-turbo</tspan> transcribes with timestamps</text>
+        </g>
+
+        <!-- Arrow 1→2 -->
+        <g>
+          <line x1="840" y1="97" x2="910" y2="97" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+        </g>
+
+        <!-- STEP 2: Diarization -->
+        <g>
+          <rect x="920" y="20" width="540" height="155" rx="12" fill="white" stroke="#0071E3" stroke-width="2"/>
+          <circle cx="948" cy="48" r="14" fill="#0071E3"/>
+          <text x="948" y="53" text-anchor="middle" font-size="13" fill="white" font-weight="700">2</text>
+          <text x="972" y="52" font-size="17" fill="#1D1D1F" font-weight="600">Speaker Diarization</text>
+          <g transform="translate(950, 68)">
+            <!-- Speaker A cluster -->
+            <circle cx="60" cy="28" r="26" fill="#0071E3" opacity="0.06" stroke="#0071E3" stroke-width="1" stroke-dasharray="4 3"/>
+            <circle cx="50" cy="20" r="4" fill="#0071E3"/>
+            <circle cx="68" cy="18" r="4" fill="#0071E3"/>
+            <circle cx="52" cy="36" r="4" fill="#0071E3"/>
+            <circle cx="70" cy="34" r="4" fill="#0071E3"/>
+            <text x="60" y="66" text-anchor="middle" font-size="11" fill="#0071E3" font-weight="600">A</text>
+            <!-- merge label -->
+            <text x="132" y="24" text-anchor="middle" font-size="11" fill="#D2D2D7" font-weight="500">merge if</text>
+            <text x="132" y="38" text-anchor="middle" font-size="11" fill="#D2D2D7" font-weight="500">sim &gt; 0.67</text>
+            <!-- Speaker B cluster -->
+            <circle cx="204" cy="28" r="26" fill="#34C759" opacity="0.06" stroke="#34C759" stroke-width="1" stroke-dasharray="4 3"/>
+            <circle cx="194" cy="20" r="4" fill="#34C759"/>
+            <circle cx="212" cy="18" r="4" fill="#34C759"/>
+            <circle cx="196" cy="36" r="4" fill="#34C759"/>
+            <circle cx="214" cy="34" r="4" fill="#34C759"/>
+            <text x="204" y="66" text-anchor="middle" font-size="11" fill="#34C759" font-weight="600">B</text>
+            <!-- Speaker C cluster -->
+            <circle cx="310" cy="28" r="20" fill="#FF9500" opacity="0.06" stroke="#FF9500" stroke-width="1" stroke-dasharray="4 3"/>
+            <circle cx="302" cy="22" r="3.5" fill="#FF9500"/>
+            <circle cx="318" cy="24" r="3.5" fill="#FF9500"/>
+            <circle cx="308" cy="36" r="3.5" fill="#FF9500"/>
+            <text x="310" y="60" text-anchor="middle" font-size="11" fill="#FF9500" font-weight="600">C</text>
+            <!-- ... ≤ 4 -->
+            <text x="380" y="32" text-anchor="middle" font-size="14" fill="#D2D2D7">...</text>
+            <text x="420" y="32" text-anchor="middle" font-size="11" fill="#86868B">&#8804; 4</text>
+          </g>
+          <text x="940" y="148" font-size="11" fill="#86868B"><tspan font-weight="500">WeSpeaker</tspan> embeddings &#8594; <tspan font-weight="500">HDBSCAN</tspan> clusters &#8594; speaker labels</text>
+        </g>
+
+        <!-- ===== ROW 2: Arrow down → Step 3 → Output ===== -->
+
+        <!-- Arrow down -->
+        <g>
+          <polyline points="1190,175 1190,220 700,220 700,265" fill="none" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+        </g>
+
+        <!-- STEP 3: Quality Filtering -->
+        <g>
+          <rect x="280" y="275" width="560" height="155" rx="12" fill="white" stroke="#0071E3" stroke-width="2"/>
+          <circle cx="308" cy="303" r="14" fill="#0071E3"/>
+          <text x="308" y="308" text-anchor="middle" font-size="13" fill="white" font-weight="700">3</text>
+          <text x="332" y="307" font-size="17" fill="#1D1D1F" font-weight="600">Quality Filtering</text>
+          <g transform="translate(300, 322)">
+            <rect x="0" y="0" width="100" height="26" rx="5" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1"/>
+            <text x="50" y="18" text-anchor="middle" font-size="12" fill="#1D1D1F" font-weight="500">Whisper</text>
+            <rect x="0" y="34" width="100" height="26" rx="5" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1"/>
+            <text x="50" y="52" text-anchor="middle" font-size="12" fill="#1D1D1F" font-weight="500">NeMo</text>
+            <line x1="100" y1="13" x2="130" y2="30" stroke="#D2D2D7" stroke-width="1.5"/>
+            <line x1="100" y1="47" x2="130" y2="30" stroke="#D2D2D7" stroke-width="1.5"/>
+            <text x="142" y="34" font-size="15" fill="#1D1D1F" font-weight="600">&#8799;</text>
+            <rect x="166" y="0" width="100" height="26" rx="5" fill="#34C759" opacity="0.1" stroke="#34C759" stroke-width="1"/>
+            <text x="216" y="18" text-anchor="middle" font-size="12" fill="#34C759" font-weight="600">WER&lt;20% &#10003;</text>
+            <rect x="166" y="34" width="100" height="26" rx="5" fill="#FF3B30" opacity="0.1" stroke="#FF3B30" stroke-width="1"/>
+            <text x="216" y="52" text-anchor="middle" font-size="12" fill="#FF3B30" font-weight="600">WER&gt;20% &#10007;</text>
+            <line x1="290" y1="0" x2="290" y2="60" stroke="#D2D2D7" stroke-width="1"/>
+            <text x="308" y="16" font-size="12" fill="#86868B">speech ratio &gt; 60%</text>
+            <text x="308" y="36" font-size="12" fill="#86868B">speakers &#8804; 4</text>
+            <text x="308" y="56" font-size="12" fill="#86868B">discard &gt;30% bad</text>
+          </g>
+        </g>
+
+        <!-- Arrow Step 3 → Output -->
+        <g>
+          <line x1="840" y1="352" x2="910" y2="352" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+        </g>
+
+        <!-- OUTPUT -->
+        <g>
+          <rect x="920" y="275" width="540" height="155" rx="12" fill="white" stroke="#0071E3" stroke-width="1.5"/>
+          <text x="948" y="307" font-size="17" fill="#1D1D1F" font-weight="600">Annotated Training Data</text>
+          <g transform="translate(948, 320)">
+            <rect x="0" y="0" width="150" height="22" rx="4" fill="#0071E3" opacity="0.1"/>
+            <text x="8" y="16" font-size="12" fill="#0071E3" font-weight="500" font-family="JetBrains Mono">[A] "Welcome to..."</text>
+            <rect x="160" y="0" width="150" height="22" rx="4" fill="#34C759" opacity="0.1"/>
+            <text x="168" y="16" font-size="12" fill="#34C759" font-weight="500" font-family="JetBrains Mono">[B] "Thanks for..."</text>
+            <rect x="320" y="0" width="150" height="22" rx="4" fill="#0071E3" opacity="0.1"/>
+            <text x="328" y="16" font-size="12" fill="#0071E3" font-weight="500" font-family="JetBrains Mono">[A] "Today we..."</text>
+            <text x="0" y="48" font-size="13" fill="#86868B">Audio segments + transcripts + speaker labels + timestamps</text>
+            <text x="0" y="68" font-size="14" fill="#1D1D1F" font-weight="600">~80B tokens</text>
+            <text x="100" y="68" font-size="13" fill="#86868B">from internal podcast collection</text>
+          </g>
+        </g>
+
+        <!-- Key callout at bottom -->
+        <g>
+          <rect x="280" y="465" width="1180" height="52" rx="10" fill="#FFFBF0" stroke="#D4A017" stroke-width="1.5" opacity="0.85"/>
+          <text x="840" y="497" text-anchor="middle" font-size="16" fill="#1D1D1F">
+            <tspan font-weight="600">No speech enhancement</tspan>
+            <tspan fill="#86868B"> &#8212; preserves breaths, lip smacks, pacing, and natural expressiveness that make podcasts sound real</tspan>
+          </text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 10: SUBJECTIVE RESULTS ===== -->
+<div class="slide" id="s10">
+  <div class="slide-title">Subjective Evaluation</div>
+  <div class="slide-body" style="justify-content:center;gap:28px;">
+    <div class="fragment text-body" style="margin-bottom:12px;">VibeVoice-Eval: <b>108 podcast samples</b> (1&#8211;30 min), <b>24 annotators</b>, <b>~6 hours</b> of audio evaluated</div>
+    <div class="fragment bar-trio" data-animate-bars="true" style="flex:1;">
+      <div class="bar-col" style="justify-content:center;">
+        <div class="bar-col-title">Realism</div>
+        <div class="bar-row"><span class="bar-label">SesameAI-CSM</span><div class="bar-wrap"><div class="bar-fill" data-target="26"></div></div><span class="bar-val">2.89</span></div>
+        <div class="bar-row"><span class="bar-label">Higgs Audio V2</span><div class="bar-wrap"><div class="bar-fill" data-target="30"></div></div><span class="bar-val">2.95</span></div>
+        <div class="bar-row"><span class="bar-label">ElevenLabs v3&alpha;</span><div class="bar-wrap"><div class="bar-fill" data-target="56"></div></div><span class="bar-val">3.34</span></div>
+        <div class="bar-row"><span class="bar-label">Gemini 2.5 Pro</span><div class="bar-wrap"><div class="bar-fill" data-target="70"></div></div><span class="bar-val">3.55</span></div>
+        <div class="bar-row"><span class="bar-label hl">VibeVoice-1.5B</span><div class="bar-wrap"><div class="bar-fill accent" data-target="72.7"></div></div><span class="bar-val hl">3.59</span></div>
+        <div class="bar-row"><span class="bar-label hl">VibeVoice-7B</span><div class="bar-wrap"><div class="bar-fill accent" data-target="80.7"></div></div><span class="bar-val hl">3.71</span></div>
+      </div>
+      <div class="bar-col" style="justify-content:center;">
+        <div class="bar-col-title">Richness</div>
+        <div class="bar-row"><span class="bar-label">SesameAI-CSM</span><div class="bar-wrap"><div class="bar-fill" data-target="35.3"></div></div><span class="bar-val">3.03</span></div>
+        <div class="bar-row"><span class="bar-label">Higgs Audio V2</span><div class="bar-wrap"><div class="bar-fill" data-target="46"></div></div><span class="bar-val">3.19</span></div>
+        <div class="bar-row"><span class="bar-label">ElevenLabs v3&alpha;</span><div class="bar-wrap"><div class="bar-fill" data-target="65.3"></div></div><span class="bar-val">3.48</span></div>
+        <div class="bar-row"><span class="bar-label">Gemini 2.5 Pro</span><div class="bar-wrap"><div class="bar-fill" data-target="85.3"></div></div><span class="bar-val">3.78</span></div>
+        <div class="bar-row"><span class="bar-label hl">VibeVoice-1.5B</span><div class="bar-wrap"><div class="bar-fill accent" data-target="72.7"></div></div><span class="bar-val hl">3.59</span></div>
+        <div class="bar-row"><span class="bar-label hl">VibeVoice-7B</span><div class="bar-wrap"><div class="bar-fill accent" data-target="87.3"></div></div><span class="bar-val hl">3.81</span></div>
+      </div>
+      <div class="bar-col" style="justify-content:center;">
+        <div class="bar-col-title">Preference</div>
+        <div class="bar-row"><span class="bar-label">SesameAI-CSM</span><div class="bar-wrap"><div class="bar-fill" data-target="16.7"></div></div><span class="bar-val">2.75</span></div>
+        <div class="bar-row"><span class="bar-label">Higgs Audio V2</span><div class="bar-wrap"><div class="bar-fill" data-target="22"></div></div><span class="bar-val">2.83</span></div>
+        <div class="bar-row"><span class="bar-label">ElevenLabs v3&alpha;</span><div class="bar-wrap"><div class="bar-fill" data-target="58.7"></div></div><span class="bar-val">3.38</span></div>
+        <div class="bar-row"><span class="bar-label">Gemini 2.5 Pro</span><div class="bar-wrap"><div class="bar-fill" data-target="76.7"></div></div><span class="bar-val">3.65</span></div>
+        <div class="bar-row"><span class="bar-label hl">VibeVoice-1.5B</span><div class="bar-wrap"><div class="bar-fill accent" data-target="62.7"></div></div><span class="bar-val hl">3.44</span></div>
+        <div class="bar-row"><span class="bar-label hl">VibeVoice-7B</span><div class="bar-wrap"><div class="bar-fill accent" data-target="83.3"></div></div><span class="bar-val hl">3.75</span></div>
+      </div>
+    </div>
+    <div class="fragment text-secondary text-center">
+      Best WER <b>1.11</b> (1.5B) &ensp;&middot;&ensp; Best SIM-O <b>0.692</b> (7B) &ensp;&middot;&ensp; Best Average MOS <b>3.76</b> (7B)
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 11: DEMO & EMERGENT CAPABILITIES ===== -->
+<div class="slide" id="s11">
+  <div class="slide-title">Demo &amp; Emergent Capabilities</div>
+  <div class="slide-body" style="gap:24px;">
+
+    <div style="display:flex;gap:40px;flex:1;">
+      <!-- Left: 4 emergent capabilities -->
+      <div style="flex:0 0 520px;display:flex;flex-direction:column;gap:20px;justify-content:center;">
+        <div style="background:var(--surface);border-radius:12px;padding:22px 26px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+            <span style="font-size:26px;">&#127925;</span>
+            <span style="font-size:20px;font-weight:600;color:var(--text);">Spontaneous Singing</span>
+          </div>
+          <div style="font-size:16px;color:var(--text-s);line-height:1.5;">Generates singing-like vocals without explicit training &mdash; emergent from expressive podcast data</div>
+        </div>
+        <div style="background:var(--surface);border-radius:12px;padding:22px 26px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+            <span style="font-size:26px;">&#127760;</span>
+            <span style="font-size:20px;font-weight:600;color:var(--text);">Cross-Lingual Code-Switching</span>
+          </div>
+          <div style="font-size:16px;color:var(--text-s);line-height:1.5;">Mandarin &#8596; English within one conversation, preserving speaker identity and naturalness</div>
+        </div>
+        <div style="background:var(--surface);border-radius:12px;padding:22px 26px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+            <span style="font-size:26px;">&#127911;</span>
+            <span style="font-size:20px;font-weight:600;color:var(--text);">Podcast + Background Music</span>
+          </div>
+          <div style="font-size:16px;color:var(--text-s);line-height:1.5;">Speech mixed with ambient audio and music for immersive listening</div>
+        </div>
+        <div style="background:var(--surface);border-radius:12px;padding:22px 26px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+            <span style="font-size:26px;">&#127917;</span>
+            <span style="font-size:20px;font-weight:600;color:var(--text);">Context-Aware Emotion</span>
+          </div>
+          <div style="font-size:16px;color:var(--text-s);line-height:1.5;">Spontaneous laughter, surprise, hesitation driven by dialogue context</div>
+        </div>
+      </div>
+
+      <!-- Right: video demo -->
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+        <video src="figures/demo_podcast.mp4" controls style="width:100%;max-width:720px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.08);"></video>
+        <div style="font-size:15px;color:var(--text-s);margin-top:12px;">VibeVoice-7B + Wan S2V, no post-processing</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 12: TOKENIZER ABLATION ===== -->
+<div class="slide" id="s13">
+  <div class="slide-title">Ablation: Why Decoupled Tokenizers?</div>
+  <div class="slide-body" style="gap:20px;">
+
+    <!-- Three architecture diagrams side by side -->
+    <div class="fragment" style="flex:0;">
+      <svg viewBox="0 0 1680 180" style="width:100%;height:auto;" font-family="Inter, sans-serif">
+        <!-- ① Acoustic Only -->
+        <g transform="translate(20, 0)">
+          <text x="240" y="18" text-anchor="middle" font-size="15" fill="#86868B" font-weight="600" letter-spacing="1">ACOUSTIC ONLY</text>
+          <rect x="60" y="30" width="360" height="100" rx="10" fill="white" stroke="#D2D2D7" stroke-width="1.5"/>
+          <rect x="90" y="64" width="80" height="32" rx="6" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1"/>
+          <text x="130" y="84" text-anchor="middle" font-size="12" fill="#1D1D1F" font-weight="500">Encoder</text>
+          <line x1="170" y1="80" x2="210" y2="80" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <circle cx="228" cy="80" r="14" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1.5"/>
+          <text x="228" y="85" text-anchor="middle" font-size="13" fill="#1D1D1F" font-weight="600">&#956;</text>
+          <line x1="242" y1="80" x2="278" y2="80" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <rect x="284" y="64" width="110" height="32" rx="6" fill="#0071E3" opacity="0.1" stroke="#0071E3" stroke-width="1"/>
+          <text x="339" y="77" text-anchor="middle" font-size="11" fill="#0071E3" font-weight="500">Acoustic Dec</text>
+          <text x="339" y="90" text-anchor="middle" font-size="10" fill="#86868B">reconstruction</text>
+          <text x="240" y="148" text-anchor="middle" font-size="12" fill="#86868B">Proxy: speech reconstruction only</text>
+        </g>
+
+        <!-- ② Coupled -->
+        <g transform="translate(560, 0)">
+          <text x="240" y="18" text-anchor="middle" font-size="15" fill="#86868B" font-weight="600" letter-spacing="1">COUPLED</text>
+          <rect x="40" y="30" width="400" height="100" rx="10" fill="white" stroke="#D2D2D7" stroke-width="1.5"/>
+          <rect x="60" y="58" width="80" height="32" rx="6" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1"/>
+          <text x="100" y="78" text-anchor="middle" font-size="11" fill="#1D1D1F" font-weight="500">Shared Enc</text>
+          <line x1="140" y1="74" x2="172" y2="74" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <circle cx="188" cy="74" r="14" fill="#FF9500" opacity="0.15" stroke="#FF9500" stroke-width="1.5"/>
+          <text x="188" y="79" text-anchor="middle" font-size="13" fill="#FF9500" font-weight="600">&#956;</text>
+          <line x1="202" y1="66" x2="248" y2="56" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <line x1="202" y1="82" x2="248" y2="92" stroke="#D2D2D7" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <rect x="252" y="42" width="110" height="28" rx="5" fill="#0071E3" opacity="0.1" stroke="#0071E3" stroke-width="1"/>
+          <text x="307" y="60" text-anchor="middle" font-size="10" fill="#0071E3" font-weight="500">Acoustic Dec</text>
+          <rect x="252" y="78" width="110" height="28" rx="5" fill="#34C759" opacity="0.1" stroke="#34C759" stroke-width="1"/>
+          <text x="307" y="96" text-anchor="middle" font-size="10" fill="#34C759" font-weight="500">Semantic Dec</text>
+          <text x="390" y="60" font-size="11" fill="#86868B">recon</text>
+          <text x="390" y="96" font-size="11" fill="#86868B">ASR</text>
+          <text x="240" y="148" text-anchor="middle" font-size="12" fill="#86868B">Proxy: reconstruction + ASR (shared &#956;)</text>
+        </g>
+
+        <!-- ③ Decoupled (Final) -->
+        <g transform="translate(1100, 0)">
+          <text x="260" y="18" text-anchor="middle" font-size="15" fill="#0071E3" font-weight="600" letter-spacing="1">DECOUPLED (FINAL)</text>
+          <rect x="20" y="30" width="480" height="100" rx="10" fill="white" stroke="#0071E3" stroke-width="2"/>
+          <!-- σ-VAE Encoder → z_a -->
+          <rect x="40" y="40" width="80" height="28" rx="5" fill="#0071E3" opacity="0.1" stroke="#0071E3" stroke-width="1"/>
+          <text x="80" y="58" text-anchor="middle" font-size="10" fill="#0071E3" font-weight="500">&#963;-VAE Enc</text>
+          <line x1="120" y1="54" x2="148" y2="54" stroke="#0071E3" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <!-- z_a node -->
+          <circle cx="162" cy="54" r="12" fill="#0071E3" opacity="0.1" stroke="#0071E3" stroke-width="1"/>
+          <text x="162" y="58" text-anchor="middle" font-size="9" fill="#0071E3" font-weight="600">z<tspan font-size="7" dy="2">a</tspan></text>
+          <!-- dashed arrow to Acoustic Dec (training only) -->
+          <line x1="174" y1="54" x2="210" y2="54" stroke="#D2D2D7" stroke-width="1" stroke-dasharray="3 2"/>
+          <rect x="214" y="40" width="72" height="28" rx="5" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="250" y="52" text-anchor="middle" font-size="9" fill="#86868B">Acous. Dec</text>
+          <text x="250" y="63" text-anchor="middle" font-size="8" fill="#D2D2D7">(train only)</text>
+
+          <!-- ASR Encoder → z_s -->
+          <rect x="40" y="78" width="80" height="28" rx="5" fill="#34C759" opacity="0.1" stroke="#34C759" stroke-width="1"/>
+          <text x="80" y="96" text-anchor="middle" font-size="10" fill="#34C759" font-weight="500">ASR Enc</text>
+          <line x1="120" y1="92" x2="148" y2="92" stroke="#34C759" stroke-width="1.5" marker-end="url(#pa-g)"/>
+          <!-- z_s node -->
+          <circle cx="162" cy="92" r="12" fill="#34C759" opacity="0.1" stroke="#34C759" stroke-width="1"/>
+          <text x="162" y="96" text-anchor="middle" font-size="9" fill="#34C759" font-weight="600">z<tspan font-size="7" dy="2">s</tspan></text>
+          <!-- dashed arrow to Semantic Dec (training only) -->
+          <line x1="174" y1="92" x2="210" y2="92" stroke="#D2D2D7" stroke-width="1" stroke-dasharray="3 2"/>
+          <rect x="214" y="78" width="72" height="28" rx="5" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="250" y="90" text-anchor="middle" font-size="9" fill="#86868B">ASR Dec</text>
+          <text x="250" y="101" text-anchor="middle" font-size="8" fill="#D2D2D7">(discard)</text>
+
+          <!-- Merge: z_a and z_s → Hybrid z_p (from encoder outputs, NOT decoder) -->
+          <line x1="162" y1="66" x2="162" y2="68" stroke="#0071E3" stroke-width="1"/>
+          <line x1="162" y1="68" x2="340" y2="68" stroke="#0071E3" stroke-width="1.5"/>
+          <line x1="162" y1="80" x2="162" y2="76" stroke="#34C759" stroke-width="1"/>
+          <line x1="162" y1="76" x2="340" y2="76" stroke="#34C759" stroke-width="1.5"/>
+          <!-- Plus symbol -->
+          <text x="320" y="76" text-anchor="middle" font-size="12" fill="#86868B" font-weight="600">+</text>
+          <!-- Hybrid z_p box -->
+          <rect x="344" y="58" width="130" height="32" rx="6" fill="#0071E3" opacity="0.08" stroke="#0071E3" stroke-width="1.5"/>
+          <text x="409" y="72" text-anchor="middle" font-size="11" fill="#0071E3" font-weight="600">W<tspan font-size="8" dy="2">a</tspan><tspan dy="-2">z</tspan><tspan font-size="8" dy="2">a</tspan><tspan dy="-2"> + W</tspan><tspan font-size="8" dy="2">s</tspan><tspan dy="-2">z</tspan><tspan font-size="8" dy="2">s</tspan></text>
+          <text x="409" y="85" text-anchor="middle" font-size="10" fill="#0071E3">= Hybrid z<tspan font-size="8" dy="1">p</tspan></text>
+          <text x="260" y="148" text-anchor="middle" font-size="12" fill="#0071E3">Encoder outputs fused for LLM; decoders only for training</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Results table -->
+    <div class="fragment" style="flex:0;">
+      <table class="table-minimal" style="max-width:1100px;margin:0 auto;">
+        <thead>
+          <tr>
+            <th style="width:200px;">Tokenizer</th>
+            <th colspan="2">1 Speaker</th>
+            <th colspan="2">2 Speakers</th>
+            <th colspan="2">3 Speakers</th>
+            <th colspan="2">4 Speakers</th>
+            <th colspan="2">Overall</th>
+          </tr>
+          <tr>
+            <th></th>
+            <th>WER&#8595;</th><th>SIM-O&#8593;</th>
+            <th>WER&#8595;</th><th>SIM-O&#8593;</th>
+            <th>WER&#8595;</th><th>SIM-O&#8593;</th>
+            <th>WER&#8595;</th><th>SIM-O&#8593;</th>
+            <th>WER&#8595;</th><th>SIM-O&#8593;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Acoustic Only</td>
+            <td class="best"><b>1.06</b></td><td class="best"><b>0.70</b></td>
+            <td>6.15</td><td class="best"><b>0.70</b></td>
+            <td>13.74</td><td class="best"><b>0.70</b></td>
+            <td>6.46</td><td>0.64</td>
+            <td>6.22</td><td>0.68</td>
+          </tr>
+          <tr>
+            <td>Coupled</td>
+            <td>6.79</td><td style="color:var(--red);">0.43</td>
+            <td>1.18</td><td style="color:var(--red);">0.47</td>
+            <td>1.40</td><td style="color:var(--red);">0.48</td>
+            <td>2.60</td><td style="color:var(--red);">0.45</td>
+            <td>3.55</td><td style="color:var(--red);">0.45</td>
+          </tr>
+          <tr class="hl-row">
+            <td><b>Decoupled (Final)</b></td>
+            <td>1.93</td><td>0.66</td>
+            <td class="best"><b>0.79</b></td><td>0.59</td>
+            <td class="best"><b>2.50</b></td><td>0.64</td>
+            <td class="best"><b>1.68</b></td><td class="best"><b>0.64</b></td>
+            <td class="best"><b>1.84</b></td><td class="best"><b>0.64</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Key insight -->
+    <div class="fragment" style="display:flex;gap:32px;justify-content:center;flex:1;align-items:center;">
+      <div style="flex:1;max-width:500px;">
+        <p class="text-body"><b style="color:var(--red);">Acoustic Only</b>: quality degrades significantly beyond 10 min. High SIM-O (0.68) but WER spikes in multi-speaker scenarios (6.22 &#8594; 13.74 with 3 speakers).</p>
+      </div>
+      <div style="width:1px;height:60px;background:var(--divider);"></div>
+      <div style="flex:1;max-width:500px;">
+        <p class="text-body"><b style="color:var(--red);">Coupled</b>: shared encoder improves WER (3.55) but speaker similarity collapses to 0.45 &mdash; conflicting objectives destroy fidelity.</p>
+      </div>
+      <div style="width:1px;height:60px;background:var(--divider);"></div>
+      <div style="flex:1;max-width:500px;">
+        <p class="text-body"><b style="color:var(--accent);">Decoupled</b>: separate encoders, fused for LLM &mdash; best WER <b>1.84</b> with strong SIM-O <b>0.64</b>. Each encoder optimized independently.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 13: ONE MORE THING — VibeVoice-Realtime ===== -->
+<div class="slide" id="s-realtime">
+  <div class="slide-body" style="justify-content:center;align-items:center;gap:0;">
+
+    <!-- "One more thing..." Apple style -->
+    <div style="text-align:center;margin-bottom:48px;">
+      <div style="font-size:52px;font-weight:300;color:var(--text-s);letter-spacing:-1px;">One more thing...</div>
+    </div>
+
+    <!-- Product name -->
+    <div style="text-align:center;margin-bottom:40px;">
+      <div style="font-size:48px;font-weight:700;color:var(--text);letter-spacing:-1px;">VibeVoice-Realtime</div>
+      <div style="font-size:24px;font-weight:300;color:var(--text-s);margin-top:8px;">Real-time Long-Form TTS with Streaming Input</div>
+    </div>
+
+    <!-- Key specs row -->
+    <div style="display:flex;gap:48px;justify-content:center;margin-bottom:44px;">
+      <div style="text-align:center;">
+        <div style="font-size:48px;font-weight:700;color:var(--accent);">0.5B</div>
+        <div style="font-size:13px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Parameters</div>
+      </div>
+      <div style="width:1px;background:var(--divider);"></div>
+      <div style="text-align:center;">
+        <div style="font-size:48px;font-weight:700;color:var(--accent);">~200<span style="font-size:24px;font-weight:400;">ms</span></div>
+        <div style="font-size:13px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">First Audio Latency</div>
+      </div>
+      <div style="width:1px;background:var(--divider);"></div>
+      <div style="text-align:center;">
+        <div style="font-size:48px;font-weight:700;color:var(--accent);">10<span style="font-size:24px;font-weight:400;"> min</span></div>
+        <div style="font-size:13px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">8K Context Window</div>
+      </div>
+      <div style="width:1px;background:var(--divider);"></div>
+      <div style="text-align:center;">
+        <div style="font-size:48px;font-weight:700;color:var(--text);">10<span style="font-size:24px;font-weight:400;">+</span></div>
+        <div style="font-size:13px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Languages</div>
+      </div>
+    </div>
+
+    <!-- Benchmark tables side by side -->
+    <div style="display:flex;gap:48px;justify-content:center;">
+      <!-- LibriSpeech -->
+      <div>
+        <div style="font-size:13px;color:var(--text-s);margin-bottom:8px;font-weight:500;">Zero-shot TTS &mdash; LibriSpeech test-clean</div>
+        <table class="table-minimal" style="font-size:16px;">
+          <thead><tr><th>Model</th><th>WER&darr;</th><th>SIM&uarr;</th></tr></thead>
+          <tbody>
+            <tr><td>VALL-E 2</td><td>2.40</td><td>0.643</td></tr>
+            <tr><td>Voicebox</td><td>1.90</td><td>0.662</td></tr>
+            <tr><td>MELLE</td><td>2.10</td><td>0.625</td></tr>
+            <tr class="hl-row"><td><b>Ours (0.5B)</b></td><td class="best"><b>2.00</b></td><td class="best"><b>0.695</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SEED test-en -->
+      <div>
+        <div style="font-size:13px;color:var(--text-s);margin-bottom:8px;font-weight:500;">Zero-shot TTS &mdash; SEED test-en</div>
+        <table class="table-minimal" style="font-size:16px;">
+          <thead><tr><th>Model</th><th>WER&darr;</th><th>SIM&uarr;</th></tr></thead>
+          <tbody>
+            <tr><td>MaskGCT</td><td>2.62</td><td>0.714</td></tr>
+            <tr><td>Seed-TTS</td><td>2.25</td><td>0.762</td></tr>
+            <tr><td>CosyVoice2</td><td>2.57</td><td>0.652</td></tr>
+            <tr><td>SparkTTS</td><td>1.98</td><td>0.584</td></tr>
+            <tr class="hl-row"><td><b>Ours (0.5B)</b></td><td>2.05</td><td>0.633</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Key message -->
+    <div style="text-align:center;margin-top:32px;font-size:20px;color:var(--text-s);">
+      <b style="color:var(--text);">Edge-deployable</b> &ensp;&middot;&ensp; <b style="color:var(--text);">Streaming text input</b> &ensp;&middot;&ensp; Runs on <b style="color:var(--text);">T4 / Mac M4</b> in real-time &ensp;&middot;&ensp; LLM starts speaking before finishing generation
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s14">
+  <div class="slide-body" style="justify-content:center;align-items:center;gap:0;padding:80px 120px;">
+
+    <!-- Logo -->
+    <div style="margin-bottom:32px;"><img src="figures/vibevoice_logo.png" alt="VibeVoice" style="height:100px;"></div>
+
+    <!-- Tagline -->
+    <div style="font-size:28px;font-weight:300;color:var(--text-s);text-align:center;max-width:900px;line-height:1.6;margin-bottom:48px;">
+      Zero-shot, long-form, multi-speaker podcast generation<br>
+      powered by decoupled tokenizers and next-token diffusion
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:flex;gap:56px;justify-content:center;margin-bottom:48px;">
+      <div style="text-align:center;">
+        <div style="font-size:44px;font-weight:700;color:var(--text);">7.5<span style="font-size:24px;font-weight:400;"> Hz</span></div>
+        <div style="font-size:12px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Frame Rate</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:44px;font-weight:700;color:var(--text);">90<span style="font-size:24px;font-weight:400;"> min</span></div>
+        <div style="font-size:12px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Duration</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:44px;font-weight:700;color:var(--text);">4</div>
+        <div style="font-size:12px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Speakers</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:44px;font-weight:700;color:var(--accent);">40K</div>
+        <div style="font-size:12px;color:var(--text-s);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">GitHub Stars</div>
+      </div>
+    </div>
+
+    <!-- QR codes -->
+    <div style="display:flex;gap:40px;justify-content:center;margin-bottom:40px;">
+      <div style="text-align:center;">
+        <img src="figures/qr_projpage.png" alt="Project Page" style="width:120px;height:120px;border-radius:8px;">
+        <div style="font-size:13px;color:var(--text-s);margin-top:8px;font-weight:500;">Project Page</div>
+      </div>
+      <div style="text-align:center;">
+        <img src="figures/qr_code.png" alt="GitHub" style="width:120px;height:120px;border-radius:8px;">
+        <div style="font-size:13px;color:var(--text-s);margin-top:8px;font-weight:500;">GitHub</div>
+      </div>
+    </div>
+
+    <!-- Thank you -->
+    <div style="font-family:var(--font);font-size:52px;font-weight:700;color:var(--text);text-align:center;letter-spacing:-1px;">Thank You</div>
+
+    <!-- Logos -->
+    <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;padding-top:16px;">
+      <img src="figures/iclr_logo.png" alt="ICLR" style="height:28px;opacity:0.35;">
+      <div style="font-size:14px;color:var(--divider);">ICLR 2026 Oral &ensp;&middot;&ensp; Rio de Janeiro</div>
+      <img src="figures/microsoft_logo.png" alt="Microsoft" style="height:28px;opacity:0.35;">
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+</div>
+
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<div class="slide-counter"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+(function() {
+  'use strict';
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const pFill = document.querySelector('.progress-fill');
+  const counter = document.querySelector('.slide-counter');
+  let cur = 0;
+  const fi = slides.map(() => 0);
+
+  function frags(i) { return Array.from(slides[i].querySelectorAll('.fragment')); }
+
+  function ui() {
+    pFill.style.width = ((cur + 1) / total * 100) + '%';
+    counter.textContent = (cur + 1) + ' / ' + total;
+  }
+
+  function show(i, all) {
+    slides.forEach((s, j) => { s.classList.remove('active'); });
+    slides[i].classList.add('active');
+    if (all) { frags(i).forEach(f => f.classList.add('visible')); fi[i] = frags(i).length; }
+    bars(i);
+    ui();
+  }
+
+  function bars(i) {
+    const c = slides[i].querySelector('[data-animate-bars]');
+    if (!c || !c.classList.contains('visible')) return;
+    slides[i].querySelectorAll('.bar-fill[data-target]').forEach((b, j) => {
+      setTimeout(() => { b.style.width = b.dataset.target + '%'; }, j * 30);
+    });
+  }
+
+  function resetBars(i) {
+    slides[i].querySelectorAll('.bar-fill[data-target]').forEach(b => { b.style.width = '0%'; });
+  }
+
+  function next() {
+    const f = frags(cur);
+    if (fi[cur] < f.length) {
+      f[fi[cur]].classList.add('visible');
+      fi[cur]++;
+      if (f[fi[cur]-1].hasAttribute('data-animate-bars')) bars(cur);
+    } else if (cur < total - 1) {
+      cur++;
+      fi[cur] = 0;
+      frags(cur).forEach(f => f.classList.remove('visible'));
+      resetBars(cur);
+      show(cur, false);
+    }
+  }
+
+  function prev() {
+    if (fi[cur] > 0) {
+      fi[cur]--;
+      frags(cur)[fi[cur]].classList.remove('visible');
+      if (frags(cur)[fi[cur]].hasAttribute('data-animate-bars')) resetBars(cur);
+    } else if (cur > 0) {
+      cur--;
+      show(cur, true);
+    }
+  }
+
+  function go(i, all) { if (i >= 0 && i < total) { cur = i; if (!all) { fi[i]=0; frags(i).forEach(f=>f.classList.remove('visible')); resetBars(i); } show(i, all); } }
+
+  function scale() {
+    const d = document.querySelector('.deck');
+    const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    d.style.transform = 'scale('+s+')';
+    d.style.marginLeft = (window.innerWidth-1920*s)/2+'px';
+    d.style.marginTop = (window.innerHeight-1080*s)/2+'px';
+  }
+
+  document.addEventListener('keydown', e => {
+    switch(e.key) {
+      case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0,false); break;
+      case 'End': e.preventDefault(); go(total-1,true); break;
+      case 'f': case 'F': if(!e.ctrlKey&&!e.metaKey){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});} break;
+    }
+  });
+
+  document.addEventListener('click', e => { if(e.target.closest('a'))return; e.clientX/window.innerWidth>0.3?next():prev(); });
+
+  let tx=0;
+  document.addEventListener('touchstart', e=>{tx=e.changedTouches[0].clientX;},{passive:true});
+  document.addEventListener('touchend', e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50){d<0?next():prev();}},{passive:true});
+
+  window.addEventListener('resize', scale);
+  window.addEventListener('DOMContentLoaded', () => {
+    scale();
+    renderMathInElement(document.body, { delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false });
+    show(0, false);
+  });
+  scale(); show(0, false);
+})();
+</script>
+</body>
+</html>
